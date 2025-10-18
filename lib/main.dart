@@ -1,4 +1,4 @@
-import 'package:fittrack/modules/home/HomeScreen.dart';
+import 'package:fittrack/modules/mainscreen.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -13,7 +13,7 @@ class FitTrackApp extends StatefulWidget {
 }
 
 class _FitTrackAppState extends State<FitTrackApp> {
-  ThemeMode _themeMode = ThemeMode.system; // default system theme
+  ThemeMode _themeMode = ThemeMode.system; // Default to system theme
 
   void _toggleTheme() {
     setState(() {
@@ -50,42 +50,12 @@ class _FitTrackAppState extends State<FitTrackApp> {
           onBackground: Colors.white70,
         ),
       ),
-      home: HomeScreen(
+
+      // 👇 Use the shared navigation wrapper instead of HomeScreen directly
+      home: MainNavigationScreen(
         onToggleTheme: _toggleTheme,
         isDarkMode: _themeMode == ThemeMode.dark,
       ),
     );
   }
 }
-
-// class HomeScreen extends StatelessWidget {
-//   final VoidCallback onToggleTheme;
-//   final bool isDarkMode;
-
-//   const HomeScreen({
-//     super.key,
-//     required this.onToggleTheme,
-//     required this.isDarkMode,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('FitTrack',textAlign: TextAlign.center,),
-//         actions: [
-//           IconButton(
-//             icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
-//             onPressed: onToggleTheme,
-//           ),
-//         ],
-//       ),
-//       body: const Center(
-//         child: Text(
-//           'Welcome to FitTrack!',
-//           style: TextStyle(fontSize: 20),
-//         ),
-//       ),
-//     );
-//   }
-// }

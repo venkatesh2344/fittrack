@@ -1,4 +1,3 @@
-import 'package:fittrack/modules/bmi_calorie/BmiCalorieTabScreen.dart';
 import 'package:fittrack/modules/home/weight_controller.dart';
 import 'package:fittrack/modules/home/weight_entry.dart';
 import 'package:flutter/material.dart';
@@ -141,52 +140,11 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       }),
-
-      // ---------------- FAB + BOTTOM BAR ----------------
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddWeightDialog(context),
-        icon: const Icon(Icons.add),
-        label: const Text("Add Weight"),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
-        color: Theme.of(context).colorScheme.surface,
-        elevation: 8,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.show_chart_rounded),
-                tooltip: 'Progress',
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: const Icon(Icons.favorite_rounded),
-                tooltip: 'BMI / Calorie',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const BmiCalorieTabScreen(),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
-  // ---------------- DIALOG FOR ADD WEIGHT ----------------
-  void _showAddWeightDialog(BuildContext context) {
+  // ---------------- PUBLIC METHOD: ADD WEIGHT DIALOG ----------------
+  void showAddWeightDialog(BuildContext context) {
     final TextEditingController weightController = TextEditingController();
     DateTime selectedDate = DateTime.now();
 
