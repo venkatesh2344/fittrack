@@ -1,141 +1,262 @@
-import 'package:fittrack/modules/home/weight_controller.dart';
-import 'package:fittrack/modules/home/weight_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:fittrack/modules/home/weight_controller.dart';
+import 'package:fittrack/modules/home/weight_entry.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
   final bool isDarkMode;
 
-  HomeScreen({
+  const HomeScreen({
     super.key,
     required this.onToggleTheme,
     required this.isDarkMode,
   });
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   final WeightController controller = Get.put(WeightController());
+  bool showAll = false;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('FitTrack'),
+        centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
-            onPressed: onToggleTheme,
+            icon: Icon(widget.isDarkMode ? Icons.light_mode : Icons.dark_mode),
+            onPressed: widget.onToggleTheme,
           ),
         ],
       ),
 
-      // ---------------- BODY ----------------
       body: Obx(() {
         if (controller.weightList.isEmpty) {
-          return const Center(
-            child: Text('No weights logged yet. Tap + to add.'),
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.monitor_weight_outlined,
+                  size: 100,
+                  color: theme.colorScheme.primary.withOpacity(0.5),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'No weights logged yet',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Tap + in the bottom bar to start tracking 💪',
+                  style: theme.textTheme.bodyMedium!.copyWith(
+                    color: theme.colorScheme.onBackground.withOpacity(0.6),
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
-        return Padding(
-          padding: const EdgeInsets.all(16.0),
+        // Sort newest → oldest
+        final sortedList = controller.weightList.toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
+
+        final displayList = showAll ? sortedList : sortedList.take(5).toList();
+
+        final latest = sortedList.first;
+        final prev = sortedList.length > 1 ? sortedList[1] : null;
+        final change = prev != null ? latest.weight - prev.weight : 0;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
           child: Column(
             children: [
-              // Weight trend chart
-              SizedBox(
-                height: 250,
-                child: SfCartesianChart(
-                  title: ChartTitle(
-                    text: 'Weight Progress',
-                    textStyle: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  tooltipBehavior: TooltipBehavior(
-                    enable: true,
-                    header: '',
-                    format: 'Weight: point.y kg\nDate: point.x',
-                    color: Theme.of(context)
-                        .colorScheme
-                        .secondary
-                        .withOpacity(0.9),
-                    textStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onBackground,
-                    ),
-                  ),
-                  plotAreaBorderWidth: 0,
-                  primaryXAxis: CategoryAxis(
-                    labelRotation: 45,
-                    axisLine: const AxisLine(width: 0),
-                    majorTickLines: const MajorTickLines(width: 0),
-                    majorGridLines: MajorGridLines(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onBackground
-                          .withOpacity(0.05),
-                    ),
-                    labelStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onBackground,
-                    ),
-                  ),
-                  primaryYAxis: NumericAxis(
-                    axisLine: const AxisLine(width: 0),
-                    majorTickLines: const MajorTickLines(width: 0),
-                    majorGridLines: MajorGridLines(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onBackground
-                          .withOpacity(0.05),
-                    ),
-                    labelStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.onBackground,
-                    ),
-                  ),
-                  series: <CartesianSeries<WeightEntry, String>>[
-                    LineSeries<WeightEntry, String>(
-                      dataSource: controller.weightList,
-                      xValueMapper: (WeightEntry entry, _) =>
-                          '${entry.date.day}/${entry.date.month}',
-                      yValueMapper: (WeightEntry entry, _) => entry.weight,
-                      color: Theme.of(context).colorScheme.primary,
-                      width: 3,
-                      markerSettings: MarkerSettings(
-                        isVisible: true,
-                        color: Theme.of(context).colorScheme.secondary,
-                        borderColor: Theme.of(context).colorScheme.primary,
-                        borderWidth: 2,
+              // ---------- Summary Card ----------
+              Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _summaryItem(
+                        context,
+                        title: "Current",
+                        value: "${latest.weight.toStringAsFixed(1)} kg",
+                        icon: Icons.monitor_weight_outlined,
+                        color: theme.colorScheme.primary,
                       ),
-                      enableTooltip: true,
-                    ),
-                  ],
+                      _summaryItem(
+                        context,
+                        title: "Change",
+                        value:
+                            "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
+                        icon: change >= 0
+                            ? Icons.trending_up
+                            : Icons.trending_down,
+                        color: change >= 0 ? Colors.red : Colors.green,
+                      ),
+                      _summaryItem(
+                        context,
+                        title: "Last Updated",
+                        value:
+                            "${latest.date.day}/${latest.date.month}/${latest.date.year}",
+                        icon: Icons.access_time,
+                        color: theme.colorScheme.secondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+
+              const SizedBox(height: 16),
+
+              // ---------- Chart ----------
+              Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: SizedBox(
+                    height: size.height * 0.28,
+                    child: SfCartesianChart(
+                      title: ChartTitle(
+                        text: 'Weight Progress',
+                        textStyle: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      tooltipBehavior: TooltipBehavior(enable: true),
+                      primaryXAxis: CategoryAxis(
+                        labelRotation: 45,
+                        labelStyle: TextStyle(
+                          color: theme.colorScheme.onBackground,
+                        ),
+                      ),
+                      primaryYAxis: NumericAxis(
+                        labelStyle: TextStyle(
+                          color: theme.colorScheme.onBackground,
+                        ),
+                      ),
+                      series: <CartesianSeries<WeightEntry, String>>[
+                        AreaSeries<WeightEntry, String>(
+                          dataSource: sortedList.reversed.toList(),
+                          xValueMapper: (e, _) =>
+                              '${e.date.day}/${e.date.month}',
+                          yValueMapper: (e, _) => e.weight,
+                          borderWidth: 2,
+                          borderColor: theme.colorScheme.primary,
+                          color: theme.colorScheme.primary.withOpacity(0.25),
+                          markerSettings: const MarkerSettings(isVisible: true),
+                          enableTooltip: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 20),
 
-              // List of weights
-              Expanded(
-                child: ListView.builder(
-                  itemCount: controller.weightList.length,
-                  itemBuilder: (context, index) {
-                    final entry = controller.weightList[index];
-                    return Card(
+              // ---------- List Header ----------
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Recent Entries',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${sortedList.length} logs',
+                    style: theme.textTheme.bodySmall!.copyWith(
+                      color: theme.colorScheme.onBackground.withOpacity(0.6),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              // ---------- Scrollable List (max 5 unless expanded) ----------
+              ListView.builder(
+                itemCount: displayList.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final entry = displayList[index];
+                  final previousWeight = index < sortedList.length - 1
+                      ? sortedList[index + 1].weight
+                      : entry.weight;
+
+                  final difference = entry.weight - previousWeight;
+                  final trendIcon = difference > 0
+                      ? Icons.trending_up
+                      : difference < 0
+                      ? Icons.trending_down
+                      : Icons.remove;
+                  final trendColor = difference > 0
+                      ? Colors.red
+                      : difference < 0
+                      ? Colors.green
+                      : Colors.grey;
+
+                  return Dismissible(
+                    key: ValueKey(entry.date.toIso8601String()),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.delete, color: Colors.white),
+                    ),
+                    confirmDismiss: (_) async {
+                      return await _confirmDelete(context, entry);
+                    },
+                    child: Card(
                       elevation: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      margin: const EdgeInsets.symmetric(vertical: 5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: ListTile(
-                        leading: const Icon(Icons.monitor_weight_outlined),
+                        leading: Icon(trendIcon, color: trendColor),
                         title: Text('${entry.weight} kg'),
                         subtitle: Text(
                           '${entry.date.day}/${entry.date.month}/${entry.date.year}',
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
+
+              // ---------- Show more / less ----------
+              if (sortedList.length > 5)
+                TextButton(
+                  onPressed: () => setState(() => showAll = !showAll),
+                  child: Text(showAll ? 'Show Less' : 'Show More'),
+                ),
             ],
           ),
         );
@@ -143,103 +264,66 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ---------------- PUBLIC METHOD: ADD WEIGHT DIALOG ----------------
-  void showAddWeightDialog(BuildContext context) {
-    final TextEditingController weightController = TextEditingController();
-    DateTime selectedDate = DateTime.now();
+  // ---------- Summary Item ----------
+  Widget _summaryItem(
+    BuildContext context, {
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 28),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          style: theme.textTheme.bodySmall!.copyWith(
+            color: theme.colorScheme.onBackground.withOpacity(0.7),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium!.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onBackground,
+          ),
+        ),
+      ],
+    );
+  }
 
-    showModalBottomSheet(
+  // ---------- Confirm Delete ----------
+  Future<bool?> _confirmDelete(BuildContext context, WeightEntry entry) async {
+    final theme = Theme.of(context);
+    return await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 24,
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return Wrap(
-              children: [
-                Center(
-                  child: Container(
-                    height: 4,
-                    width: 40,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                Text(
-                  'Add Weight',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: weightController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Weight (kg)',
-                    prefixIcon: Icon(Icons.monitor_weight_outlined),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: selectedDate,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
-                        );
-                        if (picked != null) {
-                          setState(() {
-                            selectedDate = picked;
-                          });
-                        }
-                      },
-                      child: const Text('Select Date'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    final weight = double.tryParse(weightController.text);
-                    if (weight != null) {
-                      controller.addWeightWithDate(weight, selectedDate);
-                      Navigator.pop(context);
-                    }
-                  },
-                  icon: const Icon(Icons.save),
-                  label: const Text('Save Weight'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            );
-          },
-        ),
+      builder: (_) => AlertDialog(
+        title: const Text("Delete Weight Entry"),
+        content: const Text("Are you sure you want to delete this record?"),
+        actions: [
+          TextButton(
+            child: Text(
+              "Cancel",
+              style: TextStyle(color: theme.colorScheme.primary),
+            ),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text("Delete"),
+            onPressed: () async {
+              controller.weightList.remove(entry);
+              await controller.saveWeights();
+              Navigator.pop(context, true);
+            },
+          ),
+        ],
       ),
     );
   }
+
+  
 }
