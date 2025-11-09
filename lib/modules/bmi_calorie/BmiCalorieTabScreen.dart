@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:fittrack/utils/preferences_helper.dart';
 
-class BmiCalorieTabScreen extends StatelessWidget {
+class BmiCalorieTabScreen extends StatefulWidget {
   const BmiCalorieTabScreen({super.key});
 
   @override
+  State<BmiCalorieTabScreen> createState() => _BmiCalorieTabScreenState();
+}
+
+class _BmiCalorieTabScreenState extends State<BmiCalorieTabScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true; // ✅ Keeps tab state when switching
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     return DefaultTabController(
       length: 2,
@@ -44,11 +54,16 @@ class BmiTab extends StatefulWidget {
   State<BmiTab> createState() => _BmiTabState();
 }
 
-class _BmiTabState extends State<BmiTab> {
+class _BmiTabState extends State<BmiTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true; // ✅ Persist form
+
   final weightController = TextEditingController();
-  final heightController = TextEditingController(); // cm
-  final feetController = TextEditingController(); // ft
-  final inchController = TextEditingController(); // in
+  final heightController = TextEditingController();
+  final feetController = TextEditingController();
+  final inchController = TextEditingController();
+
   String selectedUnit = 'cm';
   String result = '';
   String category = '';
@@ -64,9 +79,8 @@ class _BmiTabState extends State<BmiTab> {
     setState(() => selectedUnit = unit);
   }
 
-  void _saveUnitPreference(String unit) {
-    PreferencesHelper.saveHeightUnit(unit);
-  }
+  void _saveUnitPreference(String unit) =>
+      PreferencesHelper.saveHeightUnit(unit);
 
   double _convertToCm() {
     if (selectedUnit == 'cm') {
@@ -145,16 +159,6 @@ class _BmiTabState extends State<BmiTab> {
                     labelText: 'Inches',
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (val) {
-                    final inches = double.tryParse(val) ?? 0;
-                    if (inches > 12) {
-                      inchController.text = '12';
-                      inchController.selection =
-                          TextSelection.fromPosition(TextPosition(offset: 2));
-                    } else if (inches < 0) {
-                      inchController.text = '0';
-                    }
-                  },
                 ),
               ),
             ],
@@ -165,6 +169,7 @@ class _BmiTabState extends State<BmiTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -173,8 +178,8 @@ class _BmiTabState extends State<BmiTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('BMI Calculator',
-                style:
-                    theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold)),
             IconButton(
               icon: const Icon(Icons.info_outline),
               onPressed: () {
@@ -183,7 +188,8 @@ class _BmiTabState extends State<BmiTab> {
                   builder: (_) => AlertDialog(
                     title: const Text('About BMI'),
                     content: const Text(
-                        'BMI (Body Mass Index) is a measure of body fat based on height and weight.'),
+                        'BMI (Body Mass Index) is a measure of body fat based on height and weight.\n\n'
+                        '• Below 18.5: Underweight\n• 18.5–24.9: Normal\n• 25–29.9: Overweight\n• 30+: Obese'),
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(context),
@@ -198,7 +204,9 @@ class _BmiTabState extends State<BmiTab> {
         const SizedBox(height: 10),
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          elevation: 4,
+          elevation: 6,
+          shadowColor: theme.shadowColor.withOpacity(0.2),
+          color: theme.colorScheme.surface,
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -215,16 +223,19 @@ class _BmiTabState extends State<BmiTab> {
                 const SizedBox(height: 16),
                 _buildHeightInput(),
                 const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Calculate BMI'),
+                ElevatedButton(
                   onPressed: calculateBMI,
                   style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 6,
                     minimumSize: const Size.fromHeight(50),
+                    shadowColor: theme.colorScheme.primary.withOpacity(0.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
+                  child: const Text('Calculate BMI'),
                 ),
               ],
             ),
@@ -238,14 +249,17 @@ class _BmiTabState extends State<BmiTab> {
                   style: theme.textTheme.headlineMedium
                       ?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
-              Text(category,
-                  style: TextStyle(
-                      fontSize: 20,
-                      color: category == 'Normal'
-                          ? Colors.green
-                          : (category == 'Underweight'
-                              ? Colors.orange
-                              : Colors.red))),
+              Text(
+                category,
+                style: TextStyle(
+                  fontSize: 20,
+                  color: category == 'Normal'
+                      ? Colors.green
+                      : (category == 'Underweight'
+                          ? Colors.orange
+                          : Colors.red),
+                ),
+              ),
             ],
           ),
       ],
@@ -262,140 +276,44 @@ class CalorieTab extends StatefulWidget {
   State<CalorieTab> createState() => _CalorieTabState();
 }
 
-class _CalorieTabState extends State<CalorieTab> {
+class _CalorieTabState extends State<CalorieTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final weightController = TextEditingController();
   final heightController = TextEditingController();
-  final feetController = TextEditingController();
-  final inchController = TextEditingController();
   final ageController = TextEditingController();
+
   String gender = 'Male';
   String activity = 'Moderately active';
-  String selectedUnit = 'cm';
   String result = '';
 
-  final Map<String, double> activityLevels = {
-    'Sedentary': 1.2,
-    'Lightly active': 1.375,
-    'Moderately active': 1.55,
-    'Very active': 1.725,
-    'Super active': 1.9,
+  final Map<String, Map<String, dynamic>> activityLevels = {
+    'Sedentary': {'factor': 1.2, 'desc': 'Little or no exercise'},
+    'Lightly active': {'factor': 1.375, 'desc': 'Exercise 1–3 days/week'},
+    'Moderately active': {'factor': 1.55, 'desc': 'Exercise 3–5 days/week'},
+    'Very active': {'factor': 1.725, 'desc': 'Hard exercise 6–7 days/week'},
+    'Super active': {'factor': 1.9, 'desc': 'Very hard exercise or physical job'},
   };
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUnitPreference();
-  }
-
-  Future<void> _loadUnitPreference() async {
-    final unit = await PreferencesHelper.getHeightUnit();
-    setState(() => selectedUnit = unit);
-  }
-
-  void _saveUnitPreference(String unit) {
-    PreferencesHelper.saveHeightUnit(unit);
-  }
-
-  double _convertToCm() {
-    if (selectedUnit == 'cm') {
-      return double.tryParse(heightController.text) ?? 0.0;
-    } else {
-      final feet = double.tryParse(feetController.text) ?? 0.0;
-      final inches = double.tryParse(inchController.text) ?? 0.0;
-      return (feet * 30.48) + (inches * 2.54);
-    }
-  }
 
   void calculateCalories() {
     final weight = double.tryParse(weightController.text);
-    final height = _convertToCm();
+    final heightCm = double.tryParse(heightController.text);
     final age = int.tryParse(ageController.text);
-    if (weight != null && height > 0 && age != null) {
-      double bmr;
-      if (gender == 'Male') {
-        bmr = 10 * weight + 6.25 * height - 5 * age + 5;
-      } else {
-        bmr = 10 * weight + 6.25 * height - 5 * age - 161;
-      }
-      final calories = bmr * activityLevels[activity]!;
+    if (weight != null && heightCm != null && age != null) {
+      double bmr = gender == 'Male'
+          ? 10 * weight + 6.25 * heightCm - 5 * age + 5
+          : 10 * weight + 6.25 * heightCm - 5 * age - 161;
+      final factor = activityLevels[activity]!['factor'];
+      final calories = bmr * factor;
       setState(() => result = calories.toStringAsFixed(0));
     }
   }
 
-  Widget _buildHeightInput() {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Height Unit:', style: theme.textTheme.titleMedium),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'cm', label: Text('cm')),
-                ButtonSegment(value: 'ft', label: Text('ft/in')),
-              ],
-              selected: {selectedUnit},
-              onSelectionChanged: (val) {
-                setState(() => selectedUnit = val.first);
-                _saveUnitPreference(selectedUnit);
-              },
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (selectedUnit == 'cm')
-          TextField(
-            controller: heightController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Height (cm)',
-              prefixIcon: Icon(Icons.height),
-              border: OutlineInputBorder(),
-            ),
-          )
-        else
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: feetController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Feet',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: inchController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Inches',
-                    border: OutlineInputBorder(),
-                  ),
-                  onChanged: (val) {
-                    final inches = double.tryParse(val) ?? 0;
-                    if (inches > 12) {
-                      inchController.text = '12';
-                      inchController.selection =
-                          TextSelection.fromPosition(TextPosition(offset: 2));
-                    } else if (inches < 0) {
-                      inchController.text = '0';
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
 
     return ListView(
@@ -405,32 +323,54 @@ class _CalorieTabState extends State<CalorieTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Calorie Calculator',
-                style:
-                    theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold)),
             IconButton(
               icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('About Calories'),
-                    content: const Text(
-                        'Your daily calorie needs are based on your Basal Metabolic Rate (BMR) and your activity level.'),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Got it')),
-                    ],
+              onPressed: () => showDialog(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('About Calorie Calculation'),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Calorie needs are estimated using your Basal Metabolic Rate (BMR) and activity level.\n\n'
+                          '• BMR is the amount of energy your body uses at rest.\n'
+                          '• Total Calories = BMR × Activity Factor\n\n'
+                          'Below are the typical activity levels:',
+                        ),
+                        const SizedBox(height: 12),
+                        ...activityLevels.entries.map(
+                          (e) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              '${e.key} — ${e.value['desc']}',
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Got it'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 10),
         Card(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          elevation: 4,
+          elevation: 6,
+          shadowColor: theme.shadowColor.withOpacity(0.25),
+          color: theme.colorScheme.surface,
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -440,19 +380,24 @@ class _CalorieTabState extends State<CalorieTab> {
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Weight (kg)',
-                    prefixIcon: Icon(Icons.monitor_weight_outlined),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 10),
-                _buildHeightInput(),
+                TextField(
+                  controller: heightController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Height (cm)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: ageController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Age',
-                    prefixIcon: Icon(Icons.cake_outlined),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -481,16 +426,19 @@ class _CalorieTabState extends State<CalorieTab> {
                   onChanged: (val) => setState(() => activity = val!),
                 ),
                 const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.local_fire_department_rounded),
-                  label: const Text('Calculate Calories'),
+                ElevatedButton(
                   onPressed: calculateCalories,
                   style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 6,
+                    shadowColor: theme.colorScheme.primary.withOpacity(0.3),
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
+                  child: const Text('Calculate Calories'),
                 ),
               ],
             ),
