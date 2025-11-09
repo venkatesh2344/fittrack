@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:fittrack/modules/home/HomeScreen.dart';
 import 'package:fittrack/modules/bmi_calorie/BmiCalorieTabScreen.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -24,10 +23,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final List<Widget> _screens;
   final WeightController controller = Get.put(WeightController());
 
+  // Track if bottom sheet is open
+  bool _isSheetOpen = false;
+
   @override
   void initState() {
     super.initState();
-
     _screens = [
       HomeScreen(
         onToggleTheme: widget.onToggleTheme,
@@ -39,73 +40,132 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // 🪄 Fade animation when switching tabs
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 350),
-        transitionBuilder: (child, animation) =>
-            FadeTransition(opacity: animation, child: child),
-        child: _screens[_currentIndex],
-      ),
+    final theme = Theme.of(context);
+    final isDark = widget.isDarkMode;
 
-      // ---------------- FAB (only on Home) ----------------
-      floatingActionButton: _currentIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: () {
-                showAddWeightDialog(context);
-              },
-              icon: const Icon(Icons.add),
-              label: const Text("Add Weight"),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    final Color activeColor = theme.colorScheme.primary.withOpacity(0.9);
+    final Color inactiveColor =
+        isDark ? Colors.grey.shade400 : Colors.grey.shade600;
 
-      // ---------------- Bottom Navigation ----------------
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
-        color: Theme.of(context).colorScheme.surface,
-        elevation: 8,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.show_chart_rounded,
-                  color: _currentIndex == 0
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
+    return GestureDetector(
+      onTap: () {
+        // Close keyboard and bottom sheet if user taps outside
+        FocusScope.of(context).unfocus();
+        if (_isSheetOpen) Navigator.of(context).pop();
+        _isSheetOpen = false;
+      },
+      child: Scaffold(
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          child: _screens[_currentIndex],
+        ),
+
+        floatingActionButton: _currentIndex == 0
+            ? FloatingActionButton.extended(
+                onPressed: () => showAddWeightDialog(context),
+                icon: const Icon(Icons.add),
+                label: const Text("Add Weight"),
+                backgroundColor: activeColor,
+                elevation: 4,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
                 ),
-                tooltip: 'Progress',
-                onPressed: () => setState(() => _currentIndex = 0),
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.favorite_rounded,
-                  color: _currentIndex == 1
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                tooltip: 'BMI / Calorie',
-                onPressed: () => setState(() => _currentIndex = 1),
+              )
+            : null,
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, -2),
               ),
             ],
+          ),
+          child: BottomAppBar(
+            shape: const CircularNotchedRectangle(),
+            notchMargin: 8,
+            color: Colors.transparent,
+            elevation: 0,
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 40.0, vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildNavIcon(
+                    context,
+                    icon: Icons.track_changes_rounded,
+                    label: 'Progress',
+                    index: 0,
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                  ),
+                  _buildNavIcon(
+                    context,
+                    icon: Icons.fitness_center_rounded,
+                    label: 'BMI / Calorie',
+                    index: 1,
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  void showAddWeightDialog(BuildContext context) {
+  Widget _buildNavIcon(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required int index,
+    required Color activeColor,
+    required Color inactiveColor,
+  }) {
+    final bool isActive = _currentIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        // Close bottom sheet (if open) before switching tab
+        if (_isSheetOpen) Navigator.of(context).pop();
+        setState(() {
+          _isSheetOpen = false;
+          _currentIndex = index;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color:
+              isActive ? activeColor.withOpacity(0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(
+          icon,
+          size: 30,
+          color: isActive ? activeColor : inactiveColor,
+        ),
+      ),
+    );
+  }
+
+  void showAddWeightDialog(BuildContext context) async {
     final TextEditingController weightController = TextEditingController();
     DateTime selectedDate = DateTime.now();
 
-    showModalBottomSheet(
+    _isSheetOpen = true;
+
+    await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -135,9 +195,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 Text(
                   'Add Weight',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -196,5 +257,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
       ),
     );
+
+    // Reset after closing sheet
+    _isSheetOpen = false;
   }
 }

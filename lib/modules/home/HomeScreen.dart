@@ -76,6 +76,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final goal = controller.goalWeight.value;
         final goalLeft = goal != null ? (latest.weight - goal) : null;
+// determine whether goal is gain or loss
+final bool isGainGoal = goal != null ? goal > latest.weight : false;
+;
+
+// now interpret the color/icon based on goal type
+final bool isPositiveChange = change > 0;
+
+final changeIcon = isPositiveChange
+    ? Icons.trending_up
+    : Icons.trending_down;
+
+final changeColor = isGainGoal
+    ? (isPositiveChange ? Colors.green : Colors.red) // for gain goals
+    : (isPositiveChange ? Colors.red : Colors.green); // for loss goals
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(12),
@@ -100,16 +114,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.monitor_weight_outlined,
                         color: theme.colorScheme.primary,
                       ),
-                      _summaryItem(
-                        context,
-                        title: "Change",
-                        value:
-                            "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
-                        icon: change >= 0
-                            ? Icons.trending_up
-                            : Icons.trending_down,
-                        color: change >= 0 ? Colors.red : Colors.green,
-                      ),
+                     _summaryItem(
+  context,
+  title: "Change",
+  value:
+      "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
+  icon: changeIcon,
+  color: changeColor,
+),
+
                       _summaryItem(
                         context,
                         title: "Last Updated",
@@ -484,34 +497,73 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       decoration: BoxDecoration(
                         color: Colors.red,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Icon(Icons.delete, color: Colors.white),
                     ),
                     confirmDismiss: (_) async {
                       return await _confirmDelete(context, entry);
                     },
-                    child: Card(
-                      elevation: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                        vertical: 6,
+                        horizontal: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withOpacity(
+                              0.15,
+                            ), // theme-based shadow
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: ListTile(
-                        leading: Icon(trendIcon, color: trendColor),
-                        title: Text('${entry.weight} kg'),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        leading: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: trendColor.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(trendIcon, color: trendColor, size: 24),
+                        ),
+                        title: Text(
+                          '${entry.weight.toStringAsFixed(1)} kg',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               '${entry.date.day}/${entry.date.month}/${entry.date.year}',
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface.withOpacity(
+                                  0.8,
+                                ),
+                              ),
                             ),
                             if (entry.note != null && entry.note!.isNotEmpty)
-                              Text(
-                                '📝 ${entry.note}',
-                                style: TextStyle(
-                                  color: theme.colorScheme.onBackground
-                                      .withOpacity(0.7),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  '📝 ${entry.note}',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.7),
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                               ),
                           ],
@@ -522,7 +574,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
-
+              const SizedBox(height: 8),
               if (sortedList.length > 5)
                 Align(
                   alignment: Alignment.centerRight,
