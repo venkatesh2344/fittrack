@@ -229,6 +229,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       tooltipBehavior: TooltipBehavior(
                         enable: true,
+                        color: Colors
+                            .transparent, // 👈 disables default Syncfusion background
                         builder:
                             (
                               dynamic data,
@@ -238,72 +240,81 @@ class _HomeScreenState extends State<HomeScreen> {
                               int seriesIndex,
                             ) {
                               final entry = data as WeightEntry;
-                              return Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surface,
+
+                              return Material(
+                                color: Colors
+                                    .transparent, // background handled below
+                                elevation: 6, // 👈 adds soft shadow
+                                borderRadius: BorderRadius.circular(8),
+                                shadowColor: theme.colorScheme.primary
+                                    .withOpacity(0.3), // theme-aware shadow
+                                child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: theme.colorScheme.primary
-                                          .withOpacity(0.3),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize
-                                          .min, // ✅ prevents row from taking full width
-                                      crossAxisAlignment: CrossAxisAlignment
-                                          .center, // ✅ aligns icon + text perfectly
-                                      children: [
-                                        Icon(
-                                          Icons.calendar_today,
-                                          color: theme.colorScheme.onSurface,
-                                          size: 18,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          '${entry.date.day}/${entry.date.month}/${entry.date.year}',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: theme.colorScheme.onSurface,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: theme
+                                        .colorScheme
+                                        .surface, // 👈 your tooltip background
+                                    child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.center,
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Icon(
-                                          Icons.fitness_center,
-                                          color: theme.colorScheme.primary,
-                                          size: 18,
+                                        // 📅 Date Row
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_today,
+                                              color:
+                                                  theme.colorScheme.onSurface,
+                                              size: 18,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '${entry.date.day}/${entry.date.month}/${entry.date.year}',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color:
+                                                    theme.colorScheme.onSurface,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          '${entry.weight.toStringAsFixed(1)} kg',
-                                          style: TextStyle(
-                                            color: theme.colorScheme.primary,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                          ),
+                                        const SizedBox(height: 4),
+                                        // 🏋️ Weight Row
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.fitness_center,
+                                              color: theme.colorScheme.primary,
+                                              size: 18,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '${entry.weight.toStringAsFixed(1)} kg',
+                                              style: TextStyle(
+                                                color:
+                                                    theme.colorScheme.primary,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               );
                             },
                       ),
+
                       primaryXAxis: CategoryAxis(
                         labelRotation: 45,
                         labelStyle: TextStyle(
