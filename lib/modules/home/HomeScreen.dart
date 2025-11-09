@@ -202,59 +202,189 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              // ---------- Chart ----------
+              // ---------- Gym-Style Weight Chart ----------
               Card(
-                elevation: 3,
+                elevation: 4,
+                shadowColor: Colors.black26,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   child: SizedBox(
-                    height: size.height * 0.3,
+                    height: size.height * 0.35,
                     child: SfCartesianChart(
+                      backgroundColor: Colors.transparent,
+                      plotAreaBorderWidth: 0,
                       title: ChartTitle(
-                        text: 'Weight Progress',
+                        text: 'Progress Tracker',
                         textStyle: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w900,
+                          color: theme.brightness == Brightness.dark
+                              ? Colors.white
+                              : Colors.black87,
+                          fontSize: 18,
                         ),
                       ),
-                      tooltipBehavior: TooltipBehavior(enable: true),
-                      primaryXAxis: CategoryAxis(labelRotation: 45),
-                      primaryYAxis: NumericAxis(),
+
+                      tooltipBehavior: TooltipBehavior(
+                        enable: true,
+                        builder:
+                            (
+                              dynamic data,
+                              dynamic point,
+                              dynamic series,
+                              int pointIndex,
+                              int seriesIndex,
+                            ) {
+                              final entry = data as WeightEntry;
+                              return Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: theme.colorScheme.primary
+                                          .withOpacity(0.3),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize
+                                          .min, // ✅ prevents row from taking full width
+                                      crossAxisAlignment: CrossAxisAlignment
+                                          .center, // ✅ aligns icon + text perfectly
+                                      children: [
+                                        Icon(
+                                          Icons.calendar_today,
+                                          color: theme.colorScheme.onSurface,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '${entry.date.day}/${entry.date.month}/${entry.date.year}',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.fitness_center,
+                                          color: theme.colorScheme.primary,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '${entry.weight.toStringAsFixed(1)} kg',
+                                          style: TextStyle(
+                                            color: theme.colorScheme.primary,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                      ),
+                      primaryXAxis: CategoryAxis(
+                        labelRotation: 45,
+                        labelStyle: TextStyle(
+                          color: theme.colorScheme.onBackground.withOpacity(
+                            0.7,
+                          ),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        majorGridLines: const MajorGridLines(width: 0),
+                      ),
+                      primaryYAxis: NumericAxis(
+                        labelStyle: TextStyle(
+                          color: theme.colorScheme.onBackground.withOpacity(
+                            0.7,
+                          ),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        majorGridLines: MajorGridLines(
+                          width: 0.3,
+                          color: theme.colorScheme.onBackground.withOpacity(
+                            0.1,
+                          ),
+                        ),
+                      ),
                       series: <CartesianSeries>[
+                        // 💪 Weight Area
                         AreaSeries<WeightEntry, String>(
                           dataSource: sortedList.reversed.toList(),
                           xValueMapper: (e, _) =>
                               '${e.date.day}/${e.date.month}',
                           yValueMapper: (e, _) => e.weight,
-                          borderWidth: 2,
-                          borderColor: theme.colorScheme.primary,
-                          color: theme.colorScheme.primary.withOpacity(0.25),
-                          markerSettings: const MarkerSettings(isVisible: true),
-                          enableTooltip: true,
                           name: 'Weight',
-                          // 👇 Custom tooltip text (always shows actual weight and date)
-                          dataLabelSettings: const DataLabelSettings(
-                            isVisible: false,
+                          borderWidth: 3,
+                          borderColor: theme.brightness == Brightness.dark
+                              ? Colors.cyanAccent
+                              : theme.colorScheme.primary,
+                          gradient: LinearGradient(
+                            colors: theme.brightness == Brightness.dark
+                                ? [
+                                    Colors.cyanAccent.withOpacity(0.4),
+                                    Colors.transparent,
+                                  ]
+                                : [
+                                    theme.colorScheme.primary.withOpacity(0.4),
+                                    Colors.transparent,
+                                  ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                           ),
-                          pointColorMapper: (e, _) => theme.colorScheme.primary,
-                          // 👇 add this
-                          onPointTap: (ChartPointDetails details) {
-                            final tapped = sortedList.reversed
-                                .toList()[details.pointIndex!];
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  "📅 ${tapped.date.day}/${tapped.date.month}/${tapped.date.year} — ${tapped.weight.toStringAsFixed(1)} kg",
-                                ),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
+                          markerSettings: MarkerSettings(
+                            isVisible: true,
+                            height: 10,
+                            width: 10,
+                            shape: DataMarkerType.circle,
+                            borderWidth: 2,
+                            borderColor: theme.brightness == Brightness.dark
+                                ? Colors.white
+                                : Colors.black87,
+                          ),
+                          pointColorMapper: (WeightEntry e, int index) {
+                            final previousWeight = index < sortedList.length - 1
+                                ? sortedList.reversed.toList()[index + 1].weight
+                                : e.weight;
+
+                            if (theme.brightness == Brightness.dark) {
+                              if (e.weight > previousWeight)
+                                return Colors.redAccent; // gained
+                              if (e.weight < previousWeight)
+                                return Colors.greenAccent; // lost
+                              return Colors.cyanAccent; // same
+                            } else {
+                              if (e.weight > previousWeight)
+                                return Colors.green.shade700; // gained
+                              if (e.weight < previousWeight)
+                                return Colors.red.shade700; // lost
+                              return Colors.blue.shade700; // same
+                            }
                           },
                         ),
 
+                        // 🎯 Goal Line
                         if (goal != null)
                           LineSeries<WeightEntry, String>(
                             dataSource: sortedList
@@ -267,36 +397,46 @@ class _HomeScreenState extends State<HomeScreen> {
                                 '${e.date.day}/${e.date.month}',
                             yValueMapper: (e, _) => e.weight,
                             color: goal! < latest.weight
-                                ? Colors.red
-                                : Colors.blue,
-                            dashArray: const [5, 5],
-                            width: 2,
+                                ? (theme.brightness == Brightness.dark
+                                      ? Colors.redAccent
+                                      : Colors.red.shade700)
+                                : (theme.brightness == Brightness.dark
+                                      ? Colors.greenAccent
+                                      : Colors.green.shade700),
+                            dashArray: const [8, 4],
+                            width: 2.5,
                             name: goal! < latest.weight
                                 ? 'Goal (Loss)'
                                 : 'Goal (Gain)',
-                            enableTooltip:
-                                false, // 👈 Disable tooltip for goal line
+                            enableTooltip: false,
                           ),
                       ],
                     ),
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
 
               // ---------- Logs ----------
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Stack(
+                alignment: Alignment.center,
                 children: [
-                  Text(
-                    'Recent Entries',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Recent Entries',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  Text(
-                    '${sortedList.length} logs',
-                    style: theme.textTheme.bodySmall!.copyWith(
-                      color: theme.colorScheme.onBackground.withOpacity(0.6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${sortedList.length} logs',
+                      style: theme.textTheme.bodySmall!.copyWith(
+                        color: theme.colorScheme.onBackground.withOpacity(0.6),
+                      ),
                     ),
                   ),
                 ],
