@@ -1,4 +1,4 @@
-import 'package:fittrack/modules/mainscreen.dart';
+import 'package:fitos/modules/mainscreen.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -17,8 +17,9 @@ class _FitTrackAppState extends State<FitTrackApp> {
 
   void _toggleTheme() {
     setState(() {
-      _themeMode =
-          _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+      _themeMode = _themeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
     });
   }
 

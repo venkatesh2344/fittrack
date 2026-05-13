@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:fittrack/utils/preferences_helper.dart';
+import 'package:fitos/utils/preferences_helper.dart';
 
 class BmiCalorieTabScreen extends StatefulWidget {
   const BmiCalorieTabScreen({super.key});
@@ -27,22 +27,19 @@ class _BmiCalorieTabScreenState extends State<BmiCalorieTabScreen>
           bottom: TabBar(
             indicatorColor: theme.colorScheme.primary,
             labelColor: theme.colorScheme.primary,
-            unselectedLabelColor:
-                theme.colorScheme.onBackground.withOpacity(0.6),
+            unselectedLabelColor: theme.colorScheme.onBackground.withOpacity(
+              0.6,
+            ),
             tabs: const [
               Tab(icon: Icon(Icons.monitor_weight_outlined), text: 'BMI'),
               Tab(
-                  icon: Icon(Icons.local_fire_department_rounded),
-                  text: 'Calories'),
+                icon: Icon(Icons.local_fire_department_rounded),
+                text: 'Calories',
+              ),
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            BmiTab(),
-            CalorieTab(),
-          ],
-        ),
+        body: const TabBarView(children: [BmiTab(), CalorieTab()]),
       ),
     );
   }
@@ -216,9 +213,12 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('BMI Calculator',
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+            Text(
+              'BMI Calculator',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.info_outline),
               onPressed: () => showDialog(
@@ -226,8 +226,9 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
                 builder: (_) => const AlertDialog(
                   title: Text('About BMI'),
                   content: Text(
-                      'BMI (Body Mass Index) is a measure of body fat based on height and weight.\n\n'
-                      '• Below 18.5: Underweight\n• 18.5–24.9: Normal\n• 25–29.9: Overweight\n• 30+: Obese'),
+                    'BMI (Body Mass Index) is a measure of body fat based on height and weight.\n\n'
+                    '• Below 18.5: Underweight\n• 18.5–24.9: Normal\n• 25–29.9: Overweight\n• 30+: Obese',
+                  ),
                 ),
               ),
             ),
@@ -235,8 +236,9 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
         ),
         const SizedBox(height: 10),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           elevation: 6,
           shadowColor: theme.shadowColor.withOpacity(0.2),
           color: theme.colorScheme.surface,
@@ -261,8 +263,8 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        theme.colorScheme.onSurface.withOpacity(0.2),
+                    disabledBackgroundColor: theme.colorScheme.onSurface
+                        .withOpacity(0.2),
                     minimumSize: const Size.fromHeight(50),
                   ),
                   child: const Text('Calculate BMI'),
@@ -275,9 +277,12 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
         if (result.isNotEmpty)
           Column(
             children: [
-              Text('Your BMI: $result',
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                'Your BMI: $result',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 6),
               Text(
                 category,
@@ -286,8 +291,8 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
                   color: category == 'Normal'
                       ? Colors.green
                       : (category == 'Underweight'
-                          ? Colors.orange
-                          : Colors.red),
+                            ? Colors.orange
+                            : Colors.red),
                 ),
               ),
             ],
@@ -329,7 +334,10 @@ class _CalorieTabState extends State<CalorieTab>
     'Lightly active': {'factor': 1.375, 'desc': 'Exercise 1–3 days/week'},
     'Moderately active': {'factor': 1.55, 'desc': 'Exercise 3–5 days/week'},
     'Very active': {'factor': 1.725, 'desc': 'Hard exercise 6–7 days/week'},
-    'Super active': {'factor': 1.9, 'desc': 'Very hard exercise or physical job'},
+    'Super active': {
+      'factor': 1.9,
+      'desc': 'Very hard exercise or physical job',
+    },
   };
 
   @override
@@ -367,9 +375,12 @@ class _CalorieTabState extends State<CalorieTab>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Calorie Calculator',
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+            Text(
+              'Calorie Calculator',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.info_outline),
               onPressed: () => showDialog(
@@ -378,21 +389,20 @@ class _CalorieTabState extends State<CalorieTab>
                   title: const Text('About Calorie Calculation'),
                   content: SingleChildScrollView(
                     child: Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    const Text(
-      'Calorie needs are estimated using your Basal Metabolic Rate (BMR) and activity level.\n\n',
-      style: TextStyle(
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-    ...activityLevels.entries.map((e) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text('${e.key} — ${e.value['desc']}'),
-        )),
-  ],
-),
-
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Calorie needs are estimated using your Basal Metabolic Rate (BMR) and activity level.\n\n',
+                          style: TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                        ...activityLevels.entries.map(
+                          (e) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text('${e.key} — ${e.value['desc']}'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -401,8 +411,9 @@ class _CalorieTabState extends State<CalorieTab>
         ),
         const SizedBox(height: 10),
         Card(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           elevation: 6,
           shadowColor: theme.shadowColor.withOpacity(0.25),
           color: theme.colorScheme.surface,
@@ -466,8 +477,8 @@ class _CalorieTabState extends State<CalorieTab>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        theme.colorScheme.onSurface.withOpacity(0.2),
+                    disabledBackgroundColor: theme.colorScheme.onSurface
+                        .withOpacity(0.2),
                     minimumSize: const Size.fromHeight(50),
                   ),
                   child: const Text('Calculate Calories'),
@@ -480,12 +491,14 @@ class _CalorieTabState extends State<CalorieTab>
         if (result.isNotEmpty)
           Column(
             children: [
-              Text('You need around',
-                  style: theme.textTheme.titleMedium),
+              Text('You need around', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              Text('$result kcal/day',
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                '$result kcal/day',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 8),
               const Text('to maintain your current weight.'),
             ],

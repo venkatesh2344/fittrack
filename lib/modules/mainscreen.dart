@@ -1,7 +1,7 @@
-import 'package:fittrack/modules/home/weight_controller.dart';
+import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:fittrack/modules/home/HomeScreen.dart';
-import 'package:fittrack/modules/bmi_calorie/BmiCalorieTabScreen.dart';
+import 'package:fitos/modules/home/HomeScreen.dart';
+import 'package:fitos/modules/bmi_calorie/BmiCalorieTabScreen.dart';
 import 'package:get/get.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -43,9 +43,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final theme = Theme.of(context);
     final isDark = widget.isDarkMode;
 
-    final Color activeColor = theme.colorScheme.primary.withOpacity(0.9);
-    final Color inactiveColor =
-        isDark ? Colors.grey.shade400 : Colors.grey.shade600;
+    final Color activeColor = theme.colorScheme.primary.withValues(alpha: 0.9);
+    final Color inactiveColor = isDark
+        ? Colors.grey.shade400
+        : Colors.grey.shade600;
 
     return GestureDetector(
       onTap: () {
@@ -81,7 +82,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             color: theme.colorScheme.surface,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 10,
                 offset: const Offset(0, -2),
               ),
@@ -93,8 +94,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             color: Colors.transparent,
             elevation: 0,
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 40.0, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 40.0,
+                vertical: 6,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -146,8 +149,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color:
-              isActive ? activeColor.withOpacity(0.12) : Colors.transparent,
+          color: isActive ? activeColor.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Icon(
@@ -168,97 +170,111 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 24,
-        ),
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return Wrap(
-              children: [
-                Center(
-                  child: Container(
-                    height: 4,
-                    width: 40,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                Text(
-                  'Add Weight',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: weightController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(
-                    labelText: 'Weight (kg)',
-                    prefixIcon: Icon(Icons.monitor_weight_outlined),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom:
+                MediaQuery.of(context).viewInsets.bottom +
+                24, // extra bottom space
+            left: 20,
+            right: 20,
+            top: 24,
+          ),
+          child: SingleChildScrollView(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                    Center(
+                      child: Container(
+                        height: 4,
+                        width: 40,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: selectedDate,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
-                        );
-                        if (picked != null)
-                          setState(() => selectedDate = picked);
-                      },
-                      child: const Text('Select Date'),
+                    Text(
+                      'Add Weight',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: weightController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Weight (kg)',
+                        prefixIcon: Icon(Icons.monitor_weight_outlined),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: selectedDate,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) {
+                              setState(() => selectedDate = picked);
+                            }
+                          },
+                          child: const Text('Select Date'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        final weight = double.tryParse(weightController.text);
+                        if (weight != null) {
+                          controller.addWeightWithDate(weight, selectedDate);
+                          Navigator.pop(context);
+                        }
+                      },
+                      icon: const Icon(Icons.save),
+                      label: const Text('Save Weight'),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ), // extra bottom space for visual comfort
                   ],
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    final weight = double.tryParse(weightController.text);
-                    if (weight != null) {
-                      controller.addWeightWithDate(weight, selectedDate);
-                      Navigator.pop(context);
-                    }
-                  },
-                  icon: const Icon(Icons.save),
-                  label: const Text('Save Weight'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            );
-          },
-        ),
-      ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
 
-    // Reset after closing sheet
     _isSheetOpen = false;
   }
 }

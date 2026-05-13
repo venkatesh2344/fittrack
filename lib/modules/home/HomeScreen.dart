@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:fittrack/modules/home/weight_controller.dart';
-import 'package:fittrack/modules/home/weight_entry.dart';
+import 'package:fitos/modules/home/weight_controller.dart';
+import 'package:fitos/modules/home/weight_entry.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Icon(
                   Icons.monitor_weight_outlined,
                   size: 100,
-                  color: theme.colorScheme.primary.withOpacity(0.5),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.5),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Tap + in the bottom bar to start tracking 💪',
                   style: theme.textTheme.bodyMedium!.copyWith(
-                    color: theme.colorScheme.onBackground.withOpacity(0.6),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -75,21 +75,21 @@ class _HomeScreenState extends State<HomeScreen> {
         final change = prev != null ? latest.weight - prev.weight : 0;
 
         final goal = controller.goalWeight.value;
-        final goalLeft = goal != null ? (latest.weight - goal) : null;
-// determine whether goal is gain or loss
-final bool isGainGoal = goal != null ? goal > latest.weight : false;
-;
 
-// now interpret the color/icon based on goal type
-final bool isPositiveChange = change > 0;
+        // determine whether goal is gain or loss
+        final bool isGainGoal = goal != null ? goal > latest.weight : false;
 
-final changeIcon = isPositiveChange
-    ? Icons.trending_up
-    : Icons.trending_down;
 
-final changeColor = isGainGoal
-    ? (isPositiveChange ? Colors.green : Colors.red) // for gain goals
-    : (isPositiveChange ? Colors.red : Colors.green); // for loss goals
+        // now interpret the color/icon based on goal type
+        final bool isPositiveChange = change > 0;
+
+        final changeIcon = isPositiveChange
+            ? Icons.trending_up
+            : Icons.trending_down;
+
+        final changeColor = isGainGoal
+            ? (isPositiveChange ? Colors.green : Colors.red) // for gain goals
+            : (isPositiveChange ? Colors.red : Colors.green); // for loss goals
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(12),
@@ -114,14 +114,14 @@ final changeColor = isGainGoal
                         icon: Icons.monitor_weight_outlined,
                         color: theme.colorScheme.primary,
                       ),
-                     _summaryItem(
-  context,
-  title: "Change",
-  value:
-      "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
-  icon: changeIcon,
-  color: changeColor,
-),
+                      _summaryItem(
+                        context,
+                        title: "Change",
+                        value:
+                            "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
+                        icon: changeIcon,
+                        color: changeColor,
+                      ),
 
                       _summaryItem(
                         context,
@@ -146,7 +146,7 @@ final changeColor = isGainGoal
                   leading: const Icon(Icons.flag),
                   title: Text(
                     goal != null
-                        ? "Goal: ${goal!.toStringAsFixed(1)} kg"
+                        ? "Goal: ${goal.toStringAsFixed(1)} kg"
                         : "No goal set",
                     style: theme.textTheme.titleMedium,
                   ),
@@ -156,7 +156,7 @@ final changeColor = isGainGoal
                             final double latestWeight =
                                 latest.weight; // non-null
                             final double goalWeight =
-                                goal!; // force non-null since we checked above
+                                goal; // force non-null since we checked above
                             final double remaining = (goalWeight - latestWeight)
                                 .abs();
 
@@ -260,7 +260,7 @@ final changeColor = isGainGoal
                                 elevation: 6, // 👈 adds soft shadow
                                 borderRadius: BorderRadius.circular(8),
                                 shadowColor: theme.colorScheme.primary
-                                    .withOpacity(0.3), // theme-aware shadow
+                                    .withValues(alpha: 0.3), // theme-aware shadow
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: Container(
@@ -331,7 +331,7 @@ final changeColor = isGainGoal
                       primaryXAxis: CategoryAxis(
                         labelRotation: 45,
                         labelStyle: TextStyle(
-                          color: theme.colorScheme.onBackground.withOpacity(
+                          color: theme.colorScheme.onSurface.withValues(alpha:
                             0.7,
                           ),
                           fontWeight: FontWeight.w600,
@@ -340,14 +340,14 @@ final changeColor = isGainGoal
                       ),
                       primaryYAxis: NumericAxis(
                         labelStyle: TextStyle(
-                          color: theme.colorScheme.onBackground.withOpacity(
+                          color: theme.colorScheme.onSurface.withValues(alpha:
                             0.7,
                           ),
                           fontWeight: FontWeight.w600,
                         ),
                         majorGridLines: MajorGridLines(
                           width: 0.3,
-                          color: theme.colorScheme.onBackground.withOpacity(
+                          color: theme.colorScheme.onSurface.withValues(alpha:
                             0.1,
                           ),
                         ),
@@ -367,11 +367,11 @@ final changeColor = isGainGoal
                           gradient: LinearGradient(
                             colors: theme.brightness == Brightness.dark
                                 ? [
-                                    Colors.cyanAccent.withOpacity(0.4),
+                                    Colors.cyanAccent.withValues(alpha: 0.4),
                                     Colors.transparent,
                                   ]
                                 : [
-                                    theme.colorScheme.primary.withOpacity(0.4),
+                                    theme.colorScheme.primary.withValues(alpha: 0.4),
                                     Colors.transparent,
                                   ],
                             begin: Alignment.topCenter,
@@ -393,16 +393,20 @@ final changeColor = isGainGoal
                                 : e.weight;
 
                             if (theme.brightness == Brightness.dark) {
-                              if (e.weight > previousWeight)
+                              if (e.weight > previousWeight) {
                                 return Colors.redAccent; // gained
-                              if (e.weight < previousWeight)
+                              }
+                              if (e.weight < previousWeight) {
                                 return Colors.greenAccent; // lost
+                              }
                               return Colors.cyanAccent; // same
                             } else {
-                              if (e.weight > previousWeight)
+                              if (e.weight > previousWeight) {
                                 return Colors.green.shade700; // gained
-                              if (e.weight < previousWeight)
+                              }
+                              if (e.weight < previousWeight) {
                                 return Colors.red.shade700; // lost
+                              }
                               return Colors.blue.shade700; // same
                             }
                           },
@@ -414,13 +418,13 @@ final changeColor = isGainGoal
                             dataSource: sortedList
                                 .map(
                                   (e) =>
-                                      WeightEntry(date: e.date, weight: goal!),
+                                      WeightEntry(date: e.date, weight: goal),
                                 )
                                 .toList(),
                             xValueMapper: (e, _) =>
                                 '${e.date.day}/${e.date.month}',
                             yValueMapper: (e, _) => e.weight,
-                            color: goal! < latest.weight
+                            color: goal < latest.weight
                                 ? (theme.brightness == Brightness.dark
                                       ? Colors.redAccent
                                       : Colors.red.shade700)
@@ -429,7 +433,7 @@ final changeColor = isGainGoal
                                       : Colors.green.shade700),
                             dashArray: const [8, 4],
                             width: 2.5,
-                            name: goal! < latest.weight
+                            name: goal < latest.weight
                                 ? 'Goal (Loss)'
                                 : 'Goal (Gain)',
                             enableTooltip: false,
@@ -459,7 +463,7 @@ final changeColor = isGainGoal
                     child: Text(
                       '${sortedList.length} logs',
                       style: theme.textTheme.bodySmall!.copyWith(
-                        color: theme.colorScheme.onBackground.withOpacity(0.6),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ),
@@ -514,7 +518,7 @@ final changeColor = isGainGoal
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.primary.withOpacity(
+                            color: theme.colorScheme.primary.withValues(alpha:
                               0.15,
                             ), // theme-based shadow
                             blurRadius: 10,
@@ -531,7 +535,7 @@ final changeColor = isGainGoal
                         leading: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: trendColor.withOpacity(0.1),
+                            color: trendColor.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(trendIcon, color: trendColor, size: 24),
@@ -549,7 +553,7 @@ final changeColor = isGainGoal
                             Text(
                               '${entry.date.day}/${entry.date.month}/${entry.date.year}',
                               style: TextStyle(
-                                color: theme.colorScheme.onSurface.withOpacity(
+                                color: theme.colorScheme.onSurface.withValues(alpha:
                                   0.8,
                                 ),
                               ),
@@ -561,7 +565,7 @@ final changeColor = isGainGoal
                                   '📝 ${entry.note}',
                                   style: TextStyle(
                                     color: theme.colorScheme.onSurface
-                                        .withOpacity(0.7),
+                                        .withValues(alpha: 0.7),
                                     fontStyle: FontStyle.italic,
                                   ),
                                 ),
@@ -605,7 +609,7 @@ final changeColor = isGainGoal
         Text(
           title,
           style: theme.textTheme.bodySmall!.copyWith(
-            color: theme.colorScheme.onBackground.withOpacity(0.7),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         const SizedBox(height: 4),
@@ -635,7 +639,9 @@ final changeColor = isGainGoal
             onPressed: () async {
               controller.weightList.remove(entry);
               await controller.saveWeights();
-              Navigator.pop(context, true);
+              if (context.mounted) {
+                Navigator.pop(context, true);
+              }
             },
             child: const Text("Delete"),
           ),
@@ -667,7 +673,9 @@ final changeColor = isGainGoal
               final goal = double.tryParse(goalController.text);
               if (goal != null) {
                 await controller.setGoal(goal);
-                Navigator.pop(context);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                }
               }
             },
             child: const Text('Save'),
@@ -697,7 +705,9 @@ final changeColor = isGainGoal
             onPressed: () async {
               entry.note = noteController.text;
               await controller.saveWeights();
-              Navigator.pop(context);
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
               setState(() {});
             },
             child: const Text('Save'),
