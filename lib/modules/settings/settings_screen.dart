@@ -1,39 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:fitos/utils/preferences_helper.dart';
-
-class SettingsController extends GetxController {
-  var weightUnit = 'kg'.obs;
-  var heightUnit = 'cm'.obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    loadSettings();
-  }
-
-  void loadSettings() async {
-    weightUnit.value = await PreferencesHelper.getWeightUnit();
-    heightUnit.value = await PreferencesHelper.getHeightUnit();
-  }
-
-  void updateWeightUnit(String unit) async {
-    weightUnit.value = unit;
-    await PreferencesHelper.saveWeightUnit(unit);
-  }
-
-  void updateHeightUnit(String unit) async {
-    heightUnit.value = unit;
-    await PreferencesHelper.saveHeightUnit(unit);
-  }
-}
+import 'package:fitos/modules/home/weight_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(SettingsController());
+    final controller = Get.find<WeightController>();
     final theme = Theme.of(context);
 
     return Scaffold(

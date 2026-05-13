@@ -25,6 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -48,12 +49,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Expanded(
                 child: PageView(
                   controller: _pageController,
-                  physics: const BouncingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   onPageChanged: (index) => setState(() => _currentPage = index),
                   children: [
-                    _buildWelcomeStep(theme),
-                    _buildWeightStep(theme),
-                    _buildGoalStep(theme),
+                    SingleChildScrollView(child: _buildWelcomeStep(theme)),
+                    SingleChildScrollView(child: _buildWeightStep(theme)),
+                    SingleChildScrollView(child: _buildGoalStep(theme)),
                   ],
                 ),
               ),
@@ -80,10 +81,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildWelcomeStep(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SizedBox(height: 40),
           Container(
             padding: const EdgeInsets.all(30),
             decoration: BoxDecoration(
@@ -110,6 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 40),
         ],
       ),
     );
@@ -139,10 +142,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildWeightStep(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SizedBox(height: 20),
           Text(
             'Current Weight',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -168,7 +172,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               controller: _currentWeightCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900),
               decoration: InputDecoration(
                 hintText: '0.0',
                 suffixText: _selectedUnit,
@@ -181,7 +185,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Your starting point for a better you.',
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.5)),
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -189,10 +195,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildGoalStep(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SizedBox(height: 20),
           Text(
             'Set your target weight',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -218,7 +225,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               controller: _goalWeightCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900),
               decoration: InputDecoration(
                 hintText: '0.0',
                 suffixText: _selectedUnit,
@@ -231,7 +238,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Define what success looks like.',
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.5)),
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -313,9 +322,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           goalKg = goalKg * 0.453592;
         }
 
+        // Clear existing weights to avoid "concatenation" of old data
+        _weightController.weightList.clear();
+        
         await _weightController.addWeightWithDate(currentKg, DateTime.now());
         await _weightController.setGoal(goalKg);
-        await PreferencesHelper.saveWeightUnit(_selectedUnit);
+        await _weightController.updateWeightUnit(_selectedUnit);
         await PreferencesHelper.setFirstRunCompleted();
         Get.offAllNamed('/');
       } else {

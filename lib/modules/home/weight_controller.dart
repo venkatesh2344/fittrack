@@ -2,15 +2,35 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'weight_entry.dart';
+import 'package:fitos/utils/preferences_helper.dart';
 
 class WeightController extends GetxController {
   final RxList<WeightEntry> weightList = <WeightEntry>[].obs;
   final RxnDouble goalWeight = RxnDouble();
+  
+  final RxString weightUnit = 'kg'.obs;
+  final RxString heightUnit = 'cm'.obs;
 
   @override
   void onInit() {
     super.onInit();
     loadWeights();
+    loadSettings();
+  }
+
+  Future<void> loadSettings() async {
+    weightUnit.value = await PreferencesHelper.getWeightUnit();
+    heightUnit.value = await PreferencesHelper.getHeightUnit();
+  }
+
+  Future<void> updateWeightUnit(String unit) async {
+    weightUnit.value = unit;
+    await PreferencesHelper.saveWeightUnit(unit);
+  }
+
+  Future<void> updateHeightUnit(String unit) async {
+    heightUnit.value = unit;
+    await PreferencesHelper.saveHeightUnit(unit);
   }
 
   Future<void> loadWeights() async {

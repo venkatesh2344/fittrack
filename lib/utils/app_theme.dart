@@ -6,29 +6,41 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF6200EE),
-        primary: const Color(0xFF6200EE),
-        secondary: const Color(0xFF03DAC6),
-        surface: const Color(0xFFF8F9FA),
+        seedColor: const Color(0xFF4A67FF), // Premium Azure/Indigo
+        primary: const Color(0xFF4A67FF),
+        secondary: const Color(0xFF00C853), // Success Green
+        surface: const Color(0xFFFBFBFE),
+        surfaceContainerHighest: const Color(0xFFF1F4FF),
         onPrimary: Colors.white,
-        onSurface: const Color(0xFF1C1B1F),
+      ),
+      scaffoldBackgroundColor: const Color(0xFFFBFBFE),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          color: Color(0xFF1A1C1E),
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -0.5,
+        ),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: 2,
+        shadowColor: const Color(0xFF4A67FF).withOpacity(0.1),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.grey.withOpacity(0.1)),
+          borderRadius: BorderRadius.circular(24),
         ),
         color: Colors.white,
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
         filled: true,
-        fillColor: const Color(0xFFF1F3F4),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        fillColor: const Color(0xFFF1F4FF),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       ),
     );
   }
@@ -38,30 +50,42 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFFBB86FC),
+        seedColor: const Color(0xFF7C94FF),
         brightness: Brightness.dark,
-        primary: const Color(0xFFBB86FC),
-        secondary: const Color(0xFF03DAC6),
-        surface: const Color(0xFF121212),
+        primary: const Color(0xFF7C94FF),
+        secondary: const Color(0xFF64FFDA),
+        surface: const Color(0xFF0F1115), // Deep Slate
+        surfaceContainerHighest: const Color(0xFF1C1E26),
         onPrimary: Colors.black,
-        onSurface: const Color(0xFFE1E1E1),
+      ),
+      scaffoldBackgroundColor: const Color(0xFF0F1115),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -0.5,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: Colors.white.withOpacity(0.05)),
         ),
-        color: const Color(0xFF1E1E1E),
+        color: const Color(0xFF1C1E26),
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
         filled: true,
         fillColor: Colors.white.withOpacity(0.05),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       ),
     );
   }

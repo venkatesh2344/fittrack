@@ -167,7 +167,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void showAddWeightDialog(BuildContext context) async {
     final TextEditingController weightController = TextEditingController();
     DateTime selectedDate = DateTime.now();
-    final String currentUnit = await PreferencesHelper.getWeightUnit();
+    final String currentUnit = controller.weightUnit.value;
 
     _isSheetOpen = true;
 
