@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:fitos/modules/home/weight_entry.dart';
+import 'package:fitos/modules/settings/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -29,12 +30,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('FitTrack'),
+        title: const Text('Fitos'),
         centerTitle: true,
         actions: [
           IconButton(
             icon: Icon(widget.isDarkMode ? Icons.light_mode : Icons.dark_mode),
             onPressed: widget.onToggleTheme,
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Get.to(() => const SettingsScreen()),
           ),
         ],
       ),

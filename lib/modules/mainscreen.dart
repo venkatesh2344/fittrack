@@ -1,7 +1,8 @@
-import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:fitos/modules/home/home_screen.dart';
 import 'package:fitos/modules/bmi_calorie/bmi_calorie_tab_screen.dart';
+import 'package:fitos/modules/settings/settings_screen.dart';
 import 'package:get/get.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -21,7 +22,7 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   late final List<Widget> _screens;
-  final WeightController controller = Get.put(WeightController());
+  final WeightController controller = Get.find();
 
   // Track if bottom sheet is open
   bool _isSheetOpen = false;
@@ -95,7 +96,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             elevation: 0,
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: 40.0,
+                horizontal: 20.0,
                 vertical: 6,
               ),
               child: Row(
@@ -109,10 +110,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     activeColor: activeColor,
                     inactiveColor: inactiveColor,
                   ),
+                  const SizedBox(width: 80), // Space for FAB
                   _buildNavIcon(
                     context,
                     icon: Icons.fitness_center_rounded,
-                    label: 'BMI / Calorie',
+                    label: 'Tools',
                     index: 1,
                     activeColor: activeColor,
                     inactiveColor: inactiveColor,

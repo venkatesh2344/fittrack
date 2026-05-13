@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fitos/utils/preferences_helper.dart';
+import 'package:fitos/modules/settings/settings_screen.dart';
+import 'package:get/get.dart';
 
 class BmiCalorieTabScreen extends StatefulWidget {
   const BmiCalorieTabScreen({super.key});
@@ -24,6 +26,12 @@ class _BmiCalorieTabScreenState extends State<BmiCalorieTabScreen>
         appBar: AppBar(
           title: const Text('Fitness Tools'),
           centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Get.to(() => const SettingsScreen()),
+            ),
+          ],
           bottom: TabBar(
             indicatorColor: theme.colorScheme.primary,
             labelColor: theme.colorScheme.primary,
