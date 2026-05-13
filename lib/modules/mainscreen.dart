@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fitos/utils/preferences_helper.dart';
 import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:fitos/modules/home/home_screen.dart';
 import 'package:fitos/modules/bmi_calorie/bmi_calorie_tab_screen.dart';
@@ -166,119 +167,183 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void showAddWeightDialog(BuildContext context) async {
     final TextEditingController weightController = TextEditingController();
     DateTime selectedDate = DateTime.now();
+    final String currentUnit = await PreferencesHelper.getWeightUnit();
 
     _isSheetOpen = true;
 
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (context) {
-        return Padding(
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          ),
           padding: EdgeInsets.only(
-            bottom:
-                MediaQuery.of(context).viewInsets.bottom +
-                24, // extra bottom space
-            left: 20,
-            right: 20,
-            top: 24,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+            left: 24,
+            right: 24,
+            top: 12,
           ),
           child: SingleChildScrollView(
             child: StatefulBuilder(
               builder: (context, setState) {
+                final theme = Theme.of(context);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Center(
                       child: Container(
-                        height: 4,
-                        width: 40,
-                        margin: const EdgeInsets.only(bottom: 16),
+                        height: 5,
+                        width: 50,
+                        margin: const EdgeInsets.only(bottom: 24),
                         decoration: BoxDecoration(
-                          color: Colors.grey[400],
+                          color: theme.colorScheme.onSurface.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
                     Text(
-                      'Add Weight',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      'Log Weight',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Keeping a consistent log helps track your progress.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface.withOpacity(0.5),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: weightController,
+                      autofocus: true,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      decoration: InputDecoration(
+                        labelText: 'Weight',
+                        suffixText: currentUnit,
+                        prefixIcon: const Icon(Icons.monitor_weight_rounded),
+                        filled: true,
+                        fillColor: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    TextField(
-                      controller: weightController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Weight (kg)',
-                        prefixIcon: Icon(Icons.monitor_weight_outlined),
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: selectedDate,
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime(2100),
+                    InkWell(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime.now(),
+                          builder: (context, child) {
+                            return Theme(
+                              data: theme.copyWith(
+                                colorScheme: theme.colorScheme.copyWith(
+                                  primary: theme.colorScheme.primary,
+                                ),
+                              ),
+                              child: child!,
                             );
-                            if (picked != null) {
-                              setState(() => selectedDate = picked);
-                            }
                           },
-                          child: const Text('Select Date'),
+                        );
+                        if (picked != null) {
+                          setState(() => selectedDate = picked);
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      ],
+                        child: Row(
+                          children: [
+                            Icon(Icons.calendar_month_rounded, color: theme.colorScheme.primary),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Date of entry',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    "${selectedDate.day} ${_getMonth(selectedDate.month)} ${selectedDate.year}",
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    ElevatedButton.icon(
-                      onPressed: () {
+                    const SizedBox(height: 32),
+                    ElevatedButton(
+                      onPressed: () async {
                         final weightText = weightController.text.trim();
                         if (weightText.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please enter a weight')),
-                          );
+                          Get.snackbar('Error', 'Please enter a weight', snackPosition: SnackPosition.BOTTOM);
                           return;
                         }
                         final weight = double.tryParse(weightText);
-                        if (weight != null && weight > 0 && weight < 500) {
-                          controller.addWeightWithDate(weight, selectedDate);
+                        
+                        // Validation limits
+                        bool isValid = false;
+                        if (currentUnit == 'kg') {
+                          isValid = weight != null && weight >= 20 && weight <= 600;
+                        } else {
+                          isValid = weight != null && weight >= 45 && weight <= 1300;
+                        }
+
+                        if (isValid) {
+                          double finalWeight = weight!;
+                          // Store in KG internally if needed, but the current controller 
+                          // likely expects whatever the user enters? 
+                          // Looking at weight_controller, it doesn't seem to care.
+                          // However, it's better to store KG internally if the user 
+                          // can switch units later.
+                          if (currentUnit == 'lb') {
+                            finalWeight = finalWeight * 0.453592;
+                          }
+
+                          controller.addWeightWithDate(finalWeight, selectedDate);
                           Navigator.pop(context);
                         } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+                          Get.snackbar(
+                            'Invalid Weight', 
+                            'Please enter a realistic weight (${currentUnit == 'kg' ? '20-600kg' : '45-1300lb'})',
+                            snackPosition: SnackPosition.BOTTOM
                           );
                         }
                       },
-                      icon: const Icon(Icons.save),
-                      label: const Text('Save Weight'),
                       style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                        minimumSize: const Size.fromHeight(60),
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        elevation: 0,
                       ),
+                      child: const Text('Save Entry', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ), // extra bottom space for visual comfort
+                    const SizedBox(height: 12),
                   ],
                 );
               },
@@ -289,5 +354,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
 
     _isSheetOpen = false;
+  }
+
+  String _getMonth(int month) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return months[month - 1];
   }
 }

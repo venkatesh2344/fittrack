@@ -102,42 +102,47 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ---------- Summary ----------
-              Card(
-                elevation: 3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+              Container(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withOpacity(0.08),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                  border: Border.all(color: theme.colorScheme.primary.withOpacity(0.05)),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _summaryItem(
-                        context,
-                        title: "Current",
-                        value: "${latest.weight.toStringAsFixed(1)} kg",
-                        icon: Icons.monitor_weight_outlined,
-                        color: theme.colorScheme.primary,
-                      ),
-                      _summaryItem(
-                        context,
-                        title: "Change",
-                        value:
-                            "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
-                        icon: changeIcon,
-                        color: changeColor,
-                      ),
-
-                      _summaryItem(
-                        context,
-                        title: "Last Updated",
-                        value:
-                            "${latest.date.day}/${latest.date.month}/${latest.date.year}",
-                        icon: Icons.access_time,
-                        color: theme.colorScheme.secondary,
-                      ),
-                    ],
-                  ),
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _summaryItem(
+                      context,
+                      title: "Current",
+                      value: "${latest.weight.toStringAsFixed(1)} kg",
+                      icon: Icons.monitor_weight_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                    _summaryItem(
+                      context,
+                      title: "Change",
+                      value:
+                          "${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} kg",
+                      icon: changeIcon,
+                      color: changeColor,
+                    ),
+                    _summaryItem(
+                      context,
+                      title: "Updated",
+                      value:
+                          "${latest.date.day}/${latest.date.month}",
+                      icon: Icons.calendar_today_rounded,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

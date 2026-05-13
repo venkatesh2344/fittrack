@@ -76,7 +76,25 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.description_outlined),
             title: const Text('Privacy Policy'),
             onTap: () {
-              // TODO: Link to privacy policy
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Privacy Policy'),
+                  content: const SingleChildScrollView(
+                    child: Text(
+                      'Your privacy is important to us. Fitos: Weight Tracker & Fitness Tools collects and stores your weight data locally on your device using SharedPreferences. \n\n'
+                      'We do not upload your data to any external servers. All calculations (BMI, Calorie) are performed locally on your device. \n\n'
+                      'By using this app, you agree to the local storage of your data.',
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Close'),
+                    ),
+                  ],
+                ),
+              );
             },
           ),
           const Divider(),
