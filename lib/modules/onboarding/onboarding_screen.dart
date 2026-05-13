@@ -322,8 +322,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           goalKg = goalKg * 0.453592;
         }
 
-        // Clear existing weights to avoid "concatenation" of old data
-        _weightController.weightList.clear();
+        // Reset all data to ensure a completely clean start
+        await _weightController.resetAllData();
         
         await _weightController.addWeightWithDate(currentKg, DateTime.now());
         await _weightController.setGoal(goalKg);

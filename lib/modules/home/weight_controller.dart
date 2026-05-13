@@ -70,4 +70,12 @@ class WeightController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('goal_weight');
   }
+
+  Future<void> resetAllData() async {
+    weightList.clear();
+    goalWeight.value = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('weight_list');
+    await prefs.remove('goal_weight');
+  }
 }

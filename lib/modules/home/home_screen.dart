@@ -125,32 +125,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                   border: Border.all(color: theme.colorScheme.primary.withOpacity(0.05)),
                 ),
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _summaryItem(
-                      context,
-                      title: "Current",
-                      value: _format(latest.weight),
-                      icon: Icons.monitor_weight_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                    _summaryItem(
-                      context,
-                      title: "Change",
-                      value: "${changeDisp >= 0 ? '+' : ''}${changeDisp.toStringAsFixed(1)} ${controller.weightUnit.value}",
-                      icon: changeIcon,
-                      color: changeColor,
-                    ),
-                    _summaryItem(
-                      context,
-                      title: "Updated",
-                      value: "${latest.date.day}/${latest.date.month}",
-                      icon: Icons.calendar_today_rounded,
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ],
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
+                child: IntrinsicHeight(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _summaryItem(
+                        context,
+                        title: "Current",
+                        value: _format(latest.weight),
+                        icon: Icons.monitor_weight_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                      VerticalDivider(color: theme.colorScheme.outlineVariant, thickness: 1, indent: 10, endIndent: 10),
+                      _summaryItem(
+                        context,
+                        title: "Change",
+                        value: "${changeDisp >= 0 ? '+' : ''}${changeDisp.toStringAsFixed(1)} ${controller.weightUnit.value}",
+                        icon: changeIcon,
+                        color: changeColor,
+                      ),
+                      VerticalDivider(color: theme.colorScheme.outlineVariant, thickness: 1, indent: 10, endIndent: 10),
+                      _summaryItem(
+                        context,
+                        title: "Updated",
+                        value: "${latest.date.day} ${_getMonth(latest.date.month)}",
+                        icon: Icons.history_rounded,
+                        color: theme.colorScheme.secondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -429,5 +433,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+  String _getMonth(int month) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[month - 1];
   }
 }
