@@ -656,26 +656,40 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Set Goal Weight'),
         content: TextField(
           controller: goalController,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Goal (kg)'),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Goal Weight (kg)',
+            hintText: 'e.g. 75.0',
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              final goal = double.tryParse(goalController.text);
-              if (goal != null) {
+              final goalText = goalController.text.trim();
+              if (goalText.isEmpty) {
+                 ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Please enter a weight")),
+                );
+                return;
+              }
+              final goal = double.tryParse(goalText);
+              if (goal != null && goal > 0 && goal < 500) {
                 await controller.setGoal(goal);
-                if (context.mounted) {
-                  Navigator.pop(context);
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
                 }
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Please enter a valid weight (0-500 kg)")),
+                );
               }
             },
             child: const Text('Save'),

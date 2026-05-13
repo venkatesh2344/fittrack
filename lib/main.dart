@@ -1,4 +1,5 @@
 import 'package:fitos/modules/mainscreen.dart';
+import 'package:fitos/utils/app_theme.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -29,28 +30,8 @@ class _FitTrackAppState extends State<FitTrackApp> {
       title: 'FitTrack',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        colorScheme: const ColorScheme.light(
-          primary: Color(0xFF0066CC),
-          secondary: Color(0xFF03A9F4),
-          background: Colors.white,
-          onPrimary: Colors.white,
-          onBackground: Colors.black87,
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF2196F3),
-          secondary: Color(0xFF03A9F4),
-          background: Color(0xFF121212),
-          onPrimary: Colors.white,
-          onBackground: Colors.white70,
-        ),
-      ),
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
 
       // 👇 Use the shared navigation wrapper instead of HomeScreen directly
       home: MainNavigationScreen(

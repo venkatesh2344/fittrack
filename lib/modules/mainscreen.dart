@@ -1,7 +1,7 @@
 import 'package:fitos/modules/home/weight_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:fitos/modules/home/HomeScreen.dart';
-import 'package:fitos/modules/bmi_calorie/BmiCalorieTabScreen.dart';
+import 'package:fitos/modules/home/home_screen.dart';
+import 'package:fitos/modules/bmi_calorie/bmi_calorie_tab_screen.dart';
 import 'package:get/get.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -248,10 +248,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
                       onPressed: () {
-                        final weight = double.tryParse(weightController.text);
-                        if (weight != null) {
+                        final weightText = weightController.text.trim();
+                        if (weightText.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Please enter a weight')),
+                          );
+                          return;
+                        }
+                        final weight = double.tryParse(weightText);
+                        if (weight != null && weight > 0 && weight < 500) {
                           controller.addWeightWithDate(weight, selectedDate);
                           Navigator.pop(context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+                          );
                         }
                       },
                       icon: const Icon(Icons.save),

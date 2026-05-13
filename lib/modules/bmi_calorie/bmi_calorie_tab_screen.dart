@@ -110,20 +110,34 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
   }
 
   void calculateBMI() {
-    final weight = double.tryParse(weightController.text);
+    final weight = double.tryParse(weightController.text.trim());
     final heightCm = _convertToCm();
-    if (weight != null && heightCm > 0) {
-      final bmi = weight / ((heightCm / 100) * (heightCm / 100));
-      if (bmi < 18.5)
-        category = 'Underweight';
-      else if (bmi < 25)
-        category = 'Normal';
-      else if (bmi < 30)
-        category = 'Overweight';
-      else
-        category = 'Obese';
-      setState(() => result = bmi.toStringAsFixed(1));
+    
+    if (weight == null || weight <= 0 || weight > 500) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+      );
+      return;
     }
+    
+    if (heightCm <= 0 || heightCm > 300) {
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid height')),
+      );
+      return;
+    }
+
+    final bmi = weight / ((heightCm / 100) * (heightCm / 100));
+    if (bmi < 18.5) {
+      category = 'Underweight';
+    } else if (bmi < 25) {
+      category = 'Normal';
+    } else if (bmi < 30) {
+      category = 'Overweight';
+    } else {
+      category = 'Obese';
+    }
+    setState(() => result = bmi.toStringAsFixed(1));
   }
 
   Widget _buildHeightInput() {
@@ -351,17 +365,35 @@ class _CalorieTabState extends State<CalorieTab>
   void _updateState() => setState(() {});
 
   void calculateCalories() {
-    final weight = double.tryParse(weightController.text);
-    final heightCm = double.tryParse(heightController.text);
-    final age = int.tryParse(ageController.text);
-    if (weight != null && heightCm != null && age != null) {
-      double bmr = gender == 'Male'
-          ? 10 * weight + 6.25 * heightCm - 5 * age + 5
-          : 10 * weight + 6.25 * heightCm - 5 * age - 161;
-      final factor = activityLevels[activity]!['factor'];
-      final calories = bmr * factor;
-      setState(() => result = calories.toStringAsFixed(0));
+    final weight = double.tryParse(weightController.text.trim());
+    final heightCm = double.tryParse(heightController.text.trim());
+    final age = int.tryParse(ageController.text.trim());
+
+    if (weight == null || weight <= 0 || weight > 500) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+      );
+      return;
     }
+    if (heightCm == null || heightCm <= 0 || heightCm > 300) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid height')),
+      );
+      return;
+    }
+    if (age == null || age <= 0 || age > 120) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid age')),
+      );
+      return;
+    }
+
+    double bmr = gender == 'Male'
+        ? 10 * weight + 6.25 * heightCm - 5 * age + 5
+        : 10 * weight + 6.25 * heightCm - 5 * age - 161;
+    final factor = activityLevels[activity]!['factor'];
+    final calories = bmr * factor;
+    setState(() => result = calories.toStringAsFixed(0));
   }
 
   @override
