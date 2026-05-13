@@ -72,6 +72,7 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
   final inchController = TextEditingController();
 
   String selectedUnit = 'cm';
+  String selectedWeightUnit = 'kg';
   String result = '';
   String category = '';
 
@@ -100,12 +101,19 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
   void _updateState() => setState(() {});
 
   Future<void> _loadUnitPreference() async {
-    final unit = await PreferencesHelper.getHeightUnit();
-    setState(() => selectedUnit = unit);
+    final hUnit = await PreferencesHelper.getHeightUnit();
+    final wUnit = await PreferencesHelper.getWeightUnit();
+    setState(() {
+      selectedUnit = hUnit;
+      selectedWeightUnit = wUnit;
+    });
   }
 
   void _saveUnitPreference(String unit) =>
       PreferencesHelper.saveHeightUnit(unit);
+
+  void _saveWeightUnitPreference(String unit) =>
+      PreferencesHelper.saveWeightUnit(unit);
 
   double _convertToCm() {
     if (selectedUnit == 'cm') {
@@ -118,14 +126,20 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
   }
 
   void calculateBMI() {
-    final weight = double.tryParse(weightController.text.trim());
+    FocusScope.of(context).unfocus();
+    double? weight = double.tryParse(weightController.text.trim());
     final heightCm = _convertToCm();
     
-    if (weight == null || weight <= 0 || weight > 500) {
+    if (weight == null || weight <= 0 || weight > 1000) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+        const SnackBar(content: Text('Please enter a valid weight')),
       );
       return;
+    }
+
+    // Convert to kg if lb is selected
+    if (selectedWeightUnit == 'lb') {
+      weight = weight * 0.453592;
     }
     
     if (heightCm <= 0 || heightCm > 300) {
@@ -148,6 +162,59 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
     setState(() => result = bmi.toStringAsFixed(1));
   }
 
+  Widget _buildWeightInput() {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Weight Unit:', style: theme.textTheme.titleMedium),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'kg', label: Text('kg')),
+                ButtonSegment(value: 'lb', label: Text('lb')),
+              ],
+              style: _segmentedButtonStyle(theme),
+              selected: {selectedWeightUnit},
+              onSelectionChanged: (val) {
+                setState(() => selectedWeightUnit = val.first);
+                _saveWeightUnitPreference(selectedWeightUnit);
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: weightController,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Weight (${selectedWeightUnit})',
+            prefixIcon: const Icon(Icons.monitor_weight_outlined),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  ButtonStyle _segmentedButtonStyle(ThemeData theme) {
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return theme.colorScheme.primary;
+        }
+        return theme.colorScheme.surface;
+      }),
+      foregroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return Colors.white;
+        }
+        return theme.colorScheme.onSurface;
+      }),
+    );
+  }
+
   Widget _buildHeightInput() {
     final theme = Theme.of(context);
     return Column(
@@ -161,20 +228,7 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
                 ButtonSegment(value: 'cm', label: Text('cm')),
                 ButtonSegment(value: 'ft', label: Text('ft/in')),
               ],
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return theme.colorScheme.primary;
-                  }
-                  return theme.colorScheme.surface;
-                }),
-                foregroundColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return Colors.white;
-                  }
-                  return theme.colorScheme.onSurface;
-                }),
-              ),
+              style: _segmentedButtonStyle(theme),
               selected: {selectedUnit},
               onSelectionChanged: (val) {
                 setState(() => selectedUnit = val.first);
@@ -268,15 +322,7 @@ class _BmiTabState extends State<BmiTab> with AutomaticKeepAliveClientMixin {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                TextField(
-                  controller: weightController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Weight (kg)',
-                    prefixIcon: Icon(Icons.monitor_weight_outlined),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                _buildWeightInput(),
                 const SizedBox(height: 16),
                 _buildHeightInput(),
                 const SizedBox(height: 24),
@@ -340,8 +386,12 @@ class _CalorieTabState extends State<CalorieTab>
 
   final weightController = TextEditingController();
   final heightController = TextEditingController();
+  final feetController = TextEditingController();
+  final inchController = TextEditingController();
   final ageController = TextEditingController();
 
+  String selectedUnit = 'cm';
+  String selectedWeightUnit = 'kg';
   String gender = 'Male';
   String activity = 'Moderately active';
   String result = '';
@@ -365,25 +415,60 @@ class _CalorieTabState extends State<CalorieTab>
   @override
   void initState() {
     super.initState();
+    _loadUnitPreference();
     weightController.addListener(_updateState);
     heightController.addListener(_updateState);
+    feetController.addListener(_updateState);
+    inchController.addListener(_updateState);
     ageController.addListener(_updateState);
   }
 
+  Future<void> _loadUnitPreference() async {
+    final hUnit = await PreferencesHelper.getHeightUnit();
+    final wUnit = await PreferencesHelper.getWeightUnit();
+    setState(() {
+      selectedUnit = hUnit;
+      selectedWeightUnit = wUnit;
+    });
+  }
+
+  void _saveUnitPreference(String unit) =>
+      PreferencesHelper.saveHeightUnit(unit);
+
+  void _saveWeightUnitPreference(String unit) =>
+      PreferencesHelper.saveWeightUnit(unit);
+
   void _updateState() => setState(() {});
 
+  double _convertToCm() {
+    if (selectedUnit == 'cm') {
+      return double.tryParse(heightController.text) ?? 0.0;
+    } else {
+      final feet = double.tryParse(feetController.text) ?? 0.0;
+      final inches = double.tryParse(inchController.text) ?? 0.0;
+      return (feet * 30.48) + (inches * 2.54);
+    }
+  }
+
   void calculateCalories() {
-    final weight = double.tryParse(weightController.text.trim());
-    final heightCm = double.tryParse(heightController.text.trim());
+    FocusScope.of(context).unfocus();
+    double? weight = double.tryParse(weightController.text.trim());
+    final heightCm = _convertToCm();
     final age = int.tryParse(ageController.text.trim());
 
-    if (weight == null || weight <= 0 || weight > 500) {
+    if (weight == null || weight <= 0 || weight > 1000) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid weight (0-500 kg)')),
+        const SnackBar(content: Text('Please enter a valid weight')),
       );
       return;
     }
-    if (heightCm == null || heightCm <= 0 || heightCm > 300) {
+
+    // Convert to kg if lb is selected
+    if (selectedWeightUnit == 'lb') {
+      weight = weight * 0.453592;
+    }
+
+    if (heightCm <= 0 || heightCm > 300) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a valid height')),
       );
@@ -402,6 +487,122 @@ class _CalorieTabState extends State<CalorieTab>
     final factor = activityLevels[activity]!['factor'];
     final calories = bmr * factor;
     setState(() => result = calories.toStringAsFixed(0));
+  }
+
+  Widget _buildWeightInput() {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Weight Unit:', style: theme.textTheme.titleMedium),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'kg', label: Text('kg')),
+                ButtonSegment(value: 'lb', label: Text('lb')),
+              ],
+              style: _segmentedButtonStyle(theme),
+              selected: {selectedWeightUnit},
+              onSelectionChanged: (val) {
+                setState(() => selectedWeightUnit = val.first);
+                _saveWeightUnitPreference(selectedWeightUnit);
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: weightController,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Weight (${selectedWeightUnit})',
+            prefixIcon: const Icon(Icons.monitor_weight_outlined),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeightInput() {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Height Unit:', style: theme.textTheme.titleMedium),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'cm', label: Text('cm')),
+                ButtonSegment(value: 'ft', label: Text('ft/in')),
+              ],
+              style: _segmentedButtonStyle(theme),
+              selected: {selectedUnit},
+              onSelectionChanged: (val) {
+                setState(() => selectedUnit = val.first);
+                _saveUnitPreference(selectedUnit);
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (selectedUnit == 'cm')
+          TextField(
+            controller: heightController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Height (cm)',
+              prefixIcon: Icon(Icons.height),
+              border: OutlineInputBorder(),
+            ),
+          )
+        else
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: feetController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Feet',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: inchController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Inches',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  ButtonStyle _segmentedButtonStyle(ThemeData theme) {
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return theme.colorScheme.primary;
+        }
+        return theme.colorScheme.surface;
+      }),
+      foregroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return Colors.white;
+        }
+        return theme.colorScheme.onSurface;
+      }),
+    );
   }
 
   @override
@@ -461,23 +662,9 @@ class _CalorieTabState extends State<CalorieTab>
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                TextField(
-                  controller: weightController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Weight (kg)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                _buildWeightInput(),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: heightController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Height (cm)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                _buildHeightInput(),
                 const SizedBox(height: 10),
                 TextField(
                   controller: ageController,
